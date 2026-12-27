@@ -787,5 +787,29 @@ footer p{margin:0}
     }
   });
 })();
+</script>
+<script>
+/* Origem do clique: repassa UTMs e fbclid ao checkout e informa por qual botão a pessoa foi (via). Só informativo. */
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','utm_placement','fbclid'],o={};
+  try{
+    var q=new URLSearchParams(location.search);
+    K.forEach(function(k){var v=q.get(k);if(v)o[k]=v.slice(0,200);});
+    if(Object.keys(o).length)sessionStorage.setItem('origem_mapas',JSON.stringify(o));
+    else{var s=sessionStorage.getItem('origem_mapas');if(s)o=JSON.parse(s)||{};}
+  }catch(e){}
+  var lref='';
+  try{var r=new URL(document.referrer);if(r.host!==location.host)lref=(r.host+r.pathname).slice(0,150);}catch(e){}
+  var via=function(a){return a.id==='upsell-sim'?'popup_sim':a.id==='upsell-nao'?'popup_nao':'botao';};
+  [].forEach.call(document.querySelectorAll('a[href*="forteseditora.online/checkout"]'),function(a){
+    try{
+      var u=new URL(a.href);
+      Object.keys(o).forEach(function(k){u.searchParams.set(k,o[k]);});
+      u.searchParams.set('via',via(a));
+      if(lref)u.searchParams.set('lref',lref);
+      a.href=u.toString();
+    }catch(e){}
+  });
+})();
 </script></body>
 </html>
